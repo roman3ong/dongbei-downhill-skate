@@ -24,3 +24,8 @@
 npm start
 # 访问 http://localhost:8080
 ```
+
+## 微信小游戏版本
+
+仓库内 [`wechat-minigame/`](./wechat-minigame/) 目录为可直接导入 **微信开发者工具** 的零 DOM 微信小游戏工程（已适配右上角胶囊避让、多点触控、`wx.createWebAudioContext` 音效、`wx.setStorageSync` 存档与微信分享）。详细导入步骤见 [`wechat-minigame/README.md`](./wechat-minigame/README.md)。
+
