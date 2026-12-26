@@ -8,6 +8,7 @@ function createUI2D(platform) {
   const hitBoxes = [];
   const touchButtons = [];
   const activeTouchMap = new Map(); // touchId -> { key, instant }
+  const btnFlashUntil = {}; // key -> timestamp ms
 
   // Gesture state for Menu carousel, Garage scroll & 3D Turntable drag
   const gesture = {
@@ -488,24 +489,24 @@ function createUI2D(platform) {
 
     // Skill Bar Box
     const skW = 148, skH = 26, skX = 14, skY = infoBaseY - 26;
-    let skLabel, skFrac, skReady;
+    const pct = Math.min(100, Math.max(0, Math.floor(p.energy)));
+    let skLabel, skFrac, skReady, skBtnSub;
     if (p.skillTimer > 0 && p.skillActive) {
       const aDef = helpers.getSkillDef(p.skillActive);
       skLabel = `${aDef.short} ${p.skillTimer.toFixed(1)}s`;
       skFrac = Math.min(1, p.skillTimer / (aDef.duration || 3.6));
       skReady = true;
-    } else if (p.skill.id === 'none') {
-      skLabel = '吃礼盒出道具';
-      skFrac = p.energy / 100;
-      skReady = false;
+      skBtnSub = `${p.skillTimer.toFixed(1)}s`;
     } else {
-      skLabel = p.energy >= 100 ? `点我放 ${p.skill.short}!` : p.skill.short;
-      skFrac = p.energy / 100;
+      const shortName = p.skill.id === 'none' ? '随机大招' : p.skill.short;
       skReady = p.energy >= 100;
+      skLabel = skReady ? `⚡ 点我放 ${shortName}!` : `${shortName} · ${pct}%`;
+      skFrac = p.energy / 100;
+      skBtnSub = skReady ? '可放!' : `${pct}%`;
     }
     fillRR(ctx, skX, skY, skW, skH, 8,
-      skReady ? 'rgba(235,105,24,0.9)' : 'rgba(18,12,9,0.78)',
-      skReady ? '#ffe275' : 'rgba(255,224,165,0.3)', skReady ? 1.8 : 1.2);
+      skReady ? 'rgba(235,105,24,0.92)' : 'rgba(18,12,9,0.78)',
+      skReady ? '#ffe275' : 'rgba(255,224,165,0.32)', skReady ? 1.8 : 1.2);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(skLabel, skX + 8, skY + 9);
@@ -513,7 +514,10 @@ function createUI2D(platform) {
     if (skFrac > 0.01) {
       fillRR(ctx, skX + 8, skY + 17, Math.max(4, (skW - 16) * skFrac), 5, 2.5, skReady ? '#fff29c' : '#ff9d2e');
     }
-    addHit(skX, skY, skW, skH, () => helpers.activateSkill());
+    addHit(skX - 4, skY - 4, skW + 8, skH + 8, () => {
+      btnFlashUntil.skill = platform.now() + 180;
+      helpers.activateSkill();
+    });
 
     // Bottom-Right: Live 3-Star Pill + Coins/Boxes/Grinds + Score
     const mStars = helpers.evalMissions().stars;
@@ -535,10 +539,13 @@ function createUI2D(platform) {
 
     // Draw 7 Ergonomic Touch Controls
     const padL = 14, padR = W - 14;
+    const nowTs = platform.now();
+    const touchedKeys = new Set();
+    activeTouchMap.forEach((v) => touchedKeys.add(v.key));
     const tDefs = [
       { key: 'left',  x: padL, y: row1Y, w: btnS, h: btnS, main: '◀', sub: '', border: 'rgba(255,224,165,0.34)' },
       { key: 'right', x: padL + btnS + gap, y: row1Y, w: btnS, h: btnS, main: '▶', sub: '', border: 'rgba(255,224,165,0.34)' },
-      { key: 'skill', x: padL, y: row2Y, w: btnS, h: btnS, main: '大招', sub: skReady ? '可放!' : '充能', instant: true, border: skReady ? '#ffe275' : 'rgba(255,130,50,0.6)', fill: skReady ? 'rgba(225,84,22,0.88)' : null },
+      { key: 'skill', x: padL, y: row2Y, w: btnS, h: btnS, main: '大招', sub: skBtnSub, instant: true, border: skReady ? '#ffe275' : 'rgba(255,130,50,0.65)', fill: skReady ? 'rgba(225,84,22,0.90)' : null },
       { key: 'drift', x: padR - btnS, y: row1Y, w: btnS, h: btnS, main: '漂移', sub: '压弯', border: 'rgba(255,204,74,0.75)' },
       { key: 'brake', x: padR - btnS * 2 - gap, y: row1Y, w: btnS, h: btnS, main: '刹车', sub: '后翻', border: 'rgba(255,112,112,0.58)' },
       { key: 'tuck',  x: padR - btnS, y: row2Y, w: btnS, h: btnS, main: '趴冲', sub: '前翻', border: 'rgba(255,224,165,0.36)' },
@@ -547,11 +554,11 @@ function createUI2D(platform) {
 
     for (const tb of tDefs) {
       touchButtons.push(tb);
-      const isPressed = !!helpers.Input[tb.key];
+      const isPressed = !!helpers.Input[tb.key] || touchedKeys.has(tb.key) || ((btnFlashUntil[tb.key] || 0) > nowTs);
       const bg = isPressed
-        ? 'rgba(235, 118, 34, 0.85)'
+        ? 'rgba(245, 132, 38, 0.92)'
         : (tb.fill || 'rgba(18, 12, 9, 0.62)');
-      fillRR(ctx, tb.x, tb.y, tb.w, tb.h, 16, bg, isPressed ? '#fff0a8' : tb.border, isPressed ? 2.2 : 1.6);
+      fillRR(ctx, tb.x, tb.y, tb.w, tb.h, 16, bg, isPressed ? '#fff4b8' : tb.border, isPressed ? 2.4 : 1.6);
       ctx.fillStyle = '#fff';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       if (tb.sub) {
@@ -1160,8 +1167,14 @@ function createUI2D(platform) {
             }
             if (matchedBtn) {
               activeTouchMap.set(t.identifier, { key: matchedBtn.key, instant: !!matchedBtn.instant });
-              if (matchedBtn.instant) Input[matchedBtn.key] = true;
-              else syncTouchInputs(Input);
+              btnFlashUntil[matchedBtn.key] = platform.now() + 180;
+              if (matchedBtn.key === 'skill') {
+                helpers.activateSkill();
+              } else if (matchedBtn.instant) {
+                Input[matchedBtn.key] = true;
+              } else {
+                syncTouchInputs(Input);
+              }
               continue;
             }
           }
@@ -1186,17 +1199,23 @@ function createUI2D(platform) {
         for (const t of changed) {
           if (activeTouchMap.has(t.identifier)) {
             const cur = activeTouchMap.get(t.identifier);
-            if (!cur.instant) {
-              let nextBtn = null;
-              for (const tb of touchButtons) {
-                if (!tb.instant && t.clientX >= tb.x - 8 && t.clientX <= tb.x + tb.w + 8 && t.clientY >= tb.y - 8 && t.clientY <= tb.y + tb.h + 8) {
-                  nextBtn = tb; break;
-                }
+            let nextBtn = null;
+            for (const tb of touchButtons) {
+              if (t.clientX >= tb.x - 8 && t.clientX <= tb.x + tb.w + 8 && t.clientY >= tb.y - 8 && t.clientY <= tb.y + tb.h + 8) {
+                nextBtn = tb; break;
               }
-              if (nextBtn) activeTouchMap.set(t.identifier, { key: nextBtn.key, instant: false });
-              else activeTouchMap.delete(t.identifier);
-              syncTouchInputs(Input);
             }
+            if (nextBtn) {
+              if (nextBtn.key !== cur.key) {
+                activeTouchMap.set(t.identifier, { key: nextBtn.key, instant: !!nextBtn.instant });
+                btnFlashUntil[nextBtn.key] = platform.now() + 180;
+                if (nextBtn.key === 'skill') helpers.activateSkill();
+                else if (nextBtn.instant) Input[nextBtn.key] = true;
+              }
+            } else if (!cur.instant) {
+              activeTouchMap.delete(t.identifier);
+            }
+            syncTouchInputs(Input);
             continue;
           }
           if (gesture.id === t.identifier) {

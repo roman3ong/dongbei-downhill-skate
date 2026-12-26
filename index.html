@@ -994,12 +994,12 @@
   const SKILLS = [
     {
       id: 'none',
-      name: '纯净下坡（无技能）',
-      short: '纯净下坡',
-      tag: '硬核基础',
+      name: '🎲 供销社随机盲盒大招',
+      short: '随机大招',
+      tag: '默认免费 · 随机大招',
       price: 0,
-      desc: '不带主动道具，100% 体验纯粹下坡压弯与飞坡空中旋转（路上的红礼盒仍会随机开出各种强力道具）。',
-      duration: 0
+      desc: '默认免费装备！吃金币、漂移或高速滑行攒满能量后点击【大招】，随机释放火箭喷火、泡沫超漂、塑料袋滑翔、磁铁或大白鹅冲锋！',
+      duration: 4.0
     },
     {
       id: 'rocket_flame',
@@ -4507,13 +4507,16 @@
     emitParticles(wp.x, wp.y, wp.z, [1.0, 0.55, 0.18], 16, 4.5, 4.2, 0.75);
   }
 
-  function triggerSkillEffect(skillId, fromGiftBox = false) {
+  const RANDOM_ULT_IDS = ['rocket_flame', 'beer_foam', 'plastic_bag', 'goose_charge', 'harvest_magnet'];
+  let lastSkillHintAt = 0;
+
+  function triggerSkillEffect(skillId, fromGiftBox = false, fromRandomUlt = false) {
     const p = State.player;
     const def = getSkillDef(skillId);
     p.skillActive = skillId;
     p.skillTimer = def.duration || 3.6;
 
-    const prefix = fromGiftBox ? '🎁 礼盒开出：' : '';
+    const prefix = fromGiftBox ? '🎁 礼盒开出：' : (fromRandomUlt ? '🎲 随机大招：' : '');
     if (skillId === 'rocket_flame') {
       Sound.playRocketRoar();
       addCallout(`${prefix}🔥 冲天大火箭点火喷火加速！`);
@@ -4541,10 +4544,27 @@
 
   function activateSkill() {
     const p = State.player;
-    if (!p || State.screen !== 'playing' || State.paused || p.crashTimer > 0) return;
-    if (p.skill.id === 'none' || p.energy < 100 || p.skillTimer > 0) return;
+    if (!p || State.paused || State.screen !== 'playing') return;
+    const nowTs = performance.now();
+    if (p.crashTimer > 0) {
+      if (nowTs - lastSkillHintAt > 450) { lastSkillHintAt = nowTs; Sound.playRouletteTick(0); addCallout('💥 摔车起身稳住后再放大招！'); }
+      return;
+    }
+    if (p.skillTimer > 0 && p.skillActive) {
+      if (nowTs - lastSkillHintAt > 450) { lastSkillHintAt = nowTs; Sound.playRouletteTick(2); addCallout(`⚡ ${getSkillDef(p.skillActive).short}释放中（剩余 ${p.skillTimer.toFixed(1)}s）`); }
+      return;
+    }
+    if (p.energy < 100) {
+      if (nowTs - lastSkillHintAt > 420) { lastSkillHintAt = nowTs; Sound.playRouletteTick(1); addCallout(`⚡ 大招充能 ${Math.floor(p.energy)}% · 吃金币/漂移/腾空攒满即放！`); }
+      return;
+    }
     p.energy = 0;
-    triggerSkillEffect(p.skill.id, false);
+    if (p.skill.id === 'none') {
+      const picked = RANDOM_ULT_IDS[Math.floor(Math.random() * RANDOM_ULT_IDS.length)];
+      triggerSkillEffect(picked, false, true);
+    } else {
+      triggerSkillEffect(p.skill.id, false, false);
+    }
   }
 
   const ROULETTE_POOL = [
@@ -5127,7 +5147,7 @@
       const mph = p.speed * 2.237;
       if (mph > p.topSpeedMph) p.topSpeedMph = Math.round(mph);
 
-      if (mph > 55 && p.skill.id !== 'none') {
+      if (mph > 55) {
         p.energy = Math.min(100, p.energy + dt * 3.8);
       }
 
@@ -6248,12 +6268,9 @@
       skLabel = `${activeDef.short} ${p.skillTimer.toFixed(1)}s`;
       skPct = `${Math.min(100, (p.skillTimer / (activeDef.duration || 3.6)) * 100).toFixed(0)}%`;
       skReady = true;
-    } else if (p.skill.id === 'none') {
-      skLabel = '纯净下坡（吃礼盒出道具）';
-      skPct = `${Math.round(p.energy)}%`;
-      skReady = false;
     } else {
-      skLabel = p.energy >= 100 ? `点我 / SHIFT 放${p.skill.short}!` : `${p.skill.short}`;
+      const shortName = p.skill.id === 'none' ? '随机大招' : p.skill.short;
+      skLabel = p.energy >= 100 ? `⚡ 点我 / SHIFT 放${shortName}!` : `${shortName} · ${Math.floor(p.energy)}%`;
       skPct = `${Math.round(p.energy)}%`;
       skReady = p.energy >= 100;
     }

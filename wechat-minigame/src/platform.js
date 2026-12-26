@@ -144,11 +144,22 @@ function createPlatform() {
   }
 
   function bindTouch(handlers) {
+    const normWxTouches = (list) => {
+      if (!list) return [];
+      const out = [];
+      for (let i = 0; i < list.length; i++) {
+        const t = list[i];
+        const cx = t.clientX !== undefined ? t.clientX : (t.pageX !== undefined ? t.pageX : (t.x || 0));
+        const cy = t.clientY !== undefined ? t.clientY : (t.pageY !== undefined ? t.pageY : (t.y || 0));
+        out.push({ identifier: t.identifier !== undefined ? t.identifier : i, clientX: cx, clientY: cy });
+      }
+      return out;
+    };
     if (isWx) {
-      wx.onTouchStart(e => handlers.start && handlers.start(e.touches || [], e.changedTouches || []));
-      wx.onTouchMove(e => handlers.move && handlers.move(e.touches || [], e.changedTouches || []));
-      wx.onTouchEnd(e => handlers.end && handlers.end(e.touches || [], e.changedTouches || []));
-      wx.onTouchCancel(e => handlers.cancel && handlers.cancel(e.touches || [], e.changedTouches || []));
+      wx.onTouchStart(e => handlers.start && handlers.start(normWxTouches(e.touches), normWxTouches(e.changedTouches)));
+      wx.onTouchMove(e => handlers.move && handlers.move(normWxTouches(e.touches), normWxTouches(e.changedTouches)));
+      wx.onTouchEnd(e => handlers.end && handlers.end(normWxTouches(e.touches), normWxTouches(e.changedTouches)));
+      wx.onTouchCancel(e => handlers.cancel && handlers.cancel(normWxTouches(e.touches), normWxTouches(e.changedTouches)));
       return;
     }
     if (!mainCanvas) return;

@@ -347,12 +347,15 @@ function startMiniGame() {
     emitParticles(wp.x, wp.y, wp.z, [1.0, 0.55, 0.18], 14, 4.5, 4.2, 0.75);
   }
 
-  function triggerSkillEffect(skillId, fromGiftBox = false) {
+  const RANDOM_ULT_IDS = ['rocket_flame', 'beer_foam', 'plastic_bag', 'goose_charge', 'harvest_magnet'];
+  let lastSkillHintAt = 0;
+
+  function triggerSkillEffect(skillId, fromGiftBox = false, fromRandomUlt = false) {
     const p = State.player;
     const def = getSkillDef(skillId);
     p.skillActive = skillId;
     p.skillTimer = def.duration || 3.6;
-    const prefix = fromGiftBox ? '🎁 礼盒开出：' : '';
+    const prefix = fromGiftBox ? '🎁 礼盒开出：' : (fromRandomUlt ? '🎲 随机大招：' : '');
     platform.vibrate('light');
     if (skillId === 'rocket_flame') {
       Sound.playRocketRoar(); addCallout(`${prefix}🔥 冲天大火箭点火喷火加速！`); State.camShake = 0.42;
@@ -371,10 +374,50 @@ function startMiniGame() {
 
   function activateSkill() {
     const p = State.player;
-    if (!p || State.screen !== 'playing' || State.paused || p.crashTimer > 0) return;
-    if (p.skill.id === 'none' || p.energy < 100 || p.skillTimer > 0) return;
+    if (!p || State.paused) return;
+    const nowTs = platform.now();
+    if (State.screen === 'countdown') {
+      if (nowTs - lastSkillHintAt > 450) {
+        lastSkillHintAt = nowTs;
+        Sound.playRouletteTick(1);
+        addCallout('⏳ 发车倒计时结束后即可攒能量放大招！');
+      }
+      return;
+    }
+    if (State.screen !== 'playing') return;
+    if (p.crashTimer > 0) {
+      if (nowTs - lastSkillHintAt > 450) {
+        lastSkillHintAt = nowTs;
+        Sound.playRouletteTick(0);
+        addCallout('💥 摔车起身稳住后再放大招！');
+      }
+      return;
+    }
+    if (p.skillTimer > 0 && p.skillActive) {
+      if (nowTs - lastSkillHintAt > 450) {
+        lastSkillHintAt = nowTs;
+        const activeDef = getSkillDef(p.skillActive);
+        Sound.playRouletteTick(2);
+        addCallout(`⚡ ${activeDef.short}释放中（剩余 ${p.skillTimer.toFixed(1)}s）`);
+      }
+      return;
+    }
+    if (p.energy < 100) {
+      if (nowTs - lastSkillHintAt > 420) {
+        lastSkillHintAt = nowTs;
+        Sound.playRouletteTick(1);
+        platform.vibrate('light');
+        addCallout(`⚡ 大招充能 ${Math.floor(p.energy)}% · 吃金币/漂移/腾空攒满即放！`);
+      }
+      return;
+    }
     p.energy = 0;
-    triggerSkillEffect(p.skill.id, false);
+    if (p.skill.id === 'none') {
+      const picked = RANDOM_ULT_IDS[Math.floor(Math.random() * RANDOM_ULT_IDS.length)];
+      triggerSkillEffect(picked, false, true);
+    } else {
+      triggerSkillEffect(p.skill.id, false, false);
+    }
   }
 
   const ROULETTE_POOL = [
@@ -892,7 +935,7 @@ function startMiniGame() {
       if (State.mode === 'endless') State.endlessDist += stepS;
       const mph = p.speed * 2.237;
       if (mph > p.topSpeedMph) p.topSpeedMph = Math.round(mph);
-      if (mph > 55 && p.skill.id !== 'none') p.energy = Math.min(100, p.energy + dt * 3.8);
+      if (mph > 55) p.energy = Math.min(100, p.energy + dt * 3.8);
 
       const maxD = Track.halfWidth + 0.55;
       if (Math.abs(p.d) > maxD && p.yOff < 1.5 && !p.grindingRail) {

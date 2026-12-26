@@ -103,12 +103,12 @@ function initWorld(platform, canvas, gl) {
   const SKILLS = [
     {
       id: 'none',
-      name: '纯净下坡（无技能）',
-      short: '纯净下坡',
-      tag: '硬核基础',
+      name: '🎲 供销社随机盲盒大招',
+      short: '随机大招',
+      tag: '默认免费 · 随机大招',
       price: 0,
-      desc: '不带主动道具，100% 体验纯粹下坡压弯与飞坡空中旋转（路上的红礼盒仍会随机开出各种强力道具）。',
-      duration: 0
+      desc: '默认免费装备！吃金币、漂移或高速滑行攒满能量后点击【大招】，随机释放火箭喷火、泡沫超漂、塑料袋滑翔、磁铁或大白鹅冲锋！',
+      duration: 4.0
     },
     {
       id: 'rocket_flame',
