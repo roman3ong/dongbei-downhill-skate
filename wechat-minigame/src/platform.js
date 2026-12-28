@@ -120,12 +120,12 @@ function createPlatform() {
       }
       if (typeof wx.onShareAppMessage === 'function') {
         wx.onShareAppMessage(() => ({
-          title: '1995 东北公路滑板档案：踩大棉拖、骑大白鹅、狂飙极光冰雪大世界！'
+          title: '奇葩滑板冲冲冲：踩大棉拖、骑大白鹅、狂飙极光冰雪城！'
         }));
       }
       if (typeof wx.onShareTimeline === 'function') {
         wx.onShareTimeline(() => ({
-          title: '1995 东北公路滑板档案 · 5大3D东北赛道狂飙！'
+          title: '奇葩滑板冲冲冲 · 五大立体赛道欢乐下坡！'
         }));
       }
     } catch (e) {}

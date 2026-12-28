@@ -46,12 +46,12 @@ function initWorld(platform, canvas, gl) {
     },
     {
       id: 'beer',
-      name: '老雪花啤酒瓶',
+      name: '大汽水玻璃瓶',
       rider: '军大衣大叔',
       tag: '气泡直道极速',
-      trait: '特色：趴伏冲刺加速度 +35%，泡沫尾迹直道飙破 86 mph',
+      trait: '特色：趴冲加速度 +35%，气泡尾迹直道极速 86 公里/时',
       price: 750,
-      desc: '军大衣大叔踩上巨型翠绿“老雪花”啤酒瓶！摇晃自带气泡推力，长直道趴伏加速一骑绝尘。',
+      desc: '军大衣大叔踩上巨型翠绿怀旧大汽水玻璃瓶！摇晃自带气泡推力，长直道趴冲加速一骑绝尘。',
       stats: { speed: 95, drift: 76, grip: 78 },
       maxSpeed: 86, accel: 1.16, grip: 0.95, driftScoreMul: 1.12,
       driftDrag: 0.85, exitBoost: 1.15, jumpBonus: 1.05, spinBonus: 1.0, airScoreMul: 1.05, aeroDragMul: 0.95, glideGravity: 1.0,
@@ -65,7 +65,7 @@ function initWorld(platform, canvas, gl) {
       tag: '空中旋转特技王',
       trait: '特色：热气浮力跳跃 +22%，空中旋转/空翻转速 +35%，空中分 ×1.4',
       price: 1100,
-      desc: '热气腾腾的东北大烤红薯 + 经典背手压弯姿势！飞坡滞空超高，轻松搓出 720°/1080° 大风车！',
+      desc: '热气腾腾的大烤红薯搭配经典背手压弯姿势！飞坡滞空超高，轻松搓出 720°/1080° 大风车！',
       stats: { speed: 84, drift: 92, grip: 88 },
       maxSpeed: 81, accel: 1.10, grip: 1.08, driftScoreMul: 1.32,
       driftDrag: 0.80, exitBoost: 1.15, jumpBonus: 1.22, spinBonus: 1.35, airScoreMul: 1.40, aeroDragMul: 1.0, glideGravity: 0.88,
@@ -74,11 +74,11 @@ function initWorld(platform, canvas, gl) {
     {
       id: 'rocket',
       name: '冲天大火箭',
-      rider: '烟花大叔',
+      rider: '火箭大叔',
       tag: '🔥 喷火极速战神',
-      trait: '特色：按 W 趴冲自带尾焰喷火加速，直线极速 90 mph，火箭技能威力 +25%！',
+      trait: '特色：按住【趴冲】自带尾焰喷火加速，直线极速 90 公里/时，火箭技能威力 +25%！',
       price: 1350,
-      desc: '把过年特大号“东北二踢脚冲天火箭”当滑板踩！趴冲尾部实时喷射烈焰，弯道惯性狂野带火花！',
+      desc: '脚踩特大号卡通冲天大火箭！按住趴冲尾部实时喷射烈焰，弯道惯性狂野带火花！',
       stats: { speed: 100, drift: 86, grip: 76 },
       maxSpeed: 90, accel: 1.30, grip: 0.92, driftScoreMul: 1.22,
       driftDrag: 0.72, exitBoost: 1.32, jumpBonus: 1.15, spinBonus: 1.18, airScoreMul: 1.25, aeroDragMul: 0.92, glideGravity: 0.94,
@@ -92,7 +92,7 @@ function initWorld(platform, canvas, gl) {
       tag: '拍翅滞空全能王',
       trait: '特色：跳跃自动拍翅低重力滑翔（-28%重力），速度抓地全维度拉满',
       price: 1800,
-      desc: '骑上村口一霸东北大白鹅！飞坡拍翅超长滞空，兼顾顶级极速、强抓地与超高特技加分。',
+      desc: '骑上村口人气王大白鹅！飞坡拍翅超长滞空，兼顾顶级极速、强抓地与超高特技加分。',
       stats: { speed: 97, drift: 94, grip: 94 },
       maxSpeed: 87, accel: 1.18, grip: 1.14, driftScoreMul: 1.35,
       driftDrag: 0.65, exitBoost: 1.25, jumpBonus: 1.18, spinBonus: 1.20, airScoreMul: 1.30, aeroDragMul: 0.96, glideGravity: 0.72,
@@ -103,11 +103,11 @@ function initWorld(platform, canvas, gl) {
   const SKILLS = [
     {
       id: 'none',
-      name: '🎲 供销社随机盲盒大招',
+      name: '🎲 随机道具大招',
       short: '随机大招',
       tag: '默认免费 · 随机大招',
       price: 0,
-      desc: '默认免费装备！吃金币、漂移或高速滑行攒满能量后点击【大招】，随机释放火箭喷火、泡沫超漂、塑料袋滑翔、磁铁或大白鹅冲锋！',
+      desc: '默认免费装备！吃金币、漂移或高速滑行攒满能量后点击【大招】，随机触发火箭喷火、泡沫超漂、塑料袋滑翔、磁铁或大白鹅冲锋！',
       duration: 4.0
     },
     {
@@ -116,16 +116,16 @@ function initWorld(platform, canvas, gl) {
       short: '火箭喷火',
       tag: '喷火冲刺',
       price: 200,
-      desc: '背挂双筒东北冲天大火箭喷射烈焰！时速暴涨 +32 mph 轻松破 110 mph，自带音爆火浪与镜头拉远！',
+      desc: '背挂双筒冲天火箭喷射烈焰！时速暴涨 +32 公里/时轻松破百，自带火浪特效与极速拉镜！',
       duration: 3.6
     },
     {
       id: 'beer_foam',
-      name: '🍺 老雪花泡沫超漂',
+      name: '🫧 汽水泡沫超漂',
       short: '泡沫超漂',
       tag: '零减速漂移',
       price: 400,
-      desc: '开瓶“啵！”喷洒厚实啤酒泡沫垫：5 秒内漂移完全不掉速、出弯双倍弹射、漂移得分 ×2.0！',
+      desc: '开瓶喷洒厚实汽水泡沫垫：5 秒内漂移完全不掉速、出弯双倍弹射、漂移得分 ×2.0！',
       duration: 5.0
     },
     {
@@ -134,7 +134,7 @@ function initWorld(platform, canvas, gl) {
       short: '塑料袋滑翔',
       tag: '高空越障',
       price: 600,
-      desc: '撑起巨型白色塑料袋腾空飞翔 4 秒，自由左右滑行，直接飞越迎面解放卡车与发卡急弯！',
+      desc: '撑起巨型白色塑料袋腾空飞翔 4 秒，自由左右滑行，轻松飞越前方绿皮货车与发卡急弯！',
       duration: 4.0
     },
     {
@@ -150,9 +150,9 @@ function initWorld(platform, canvas, gl) {
       id: 'goose_charge',
       name: '🪿 大白鹅护体冲锋',
       short: '大白鹅冲锋',
-      tag: '无敌撞飞',
+      tag: '无敌弹飞',
       price: 1000,
-      desc: '东北大白鹅护体无敌冲锋 4.2 秒！迎面大卡车、三轮车和对手统统顶飞上天，每辆爆 +300 分！',
+      desc: '大白鹅护体无敌冲锋 4.2 秒！前方障碍货车、三轮车和对手统统轻松弹开，每次额外 +300 分！',
       duration: 4.2
     }
   ];
@@ -173,7 +173,7 @@ function initWorld(platform, canvas, gl) {
       clearTime: 86,
       clearBonus: 300,
       missions: { coins: 12, score: 1600, grindOrTrick: 1 },
-      vhsDate: '1995-08-17 16:',
+      vhsDate: '怀旧录像 01:',
       bgmRoot: 1.0,
       bgmStepBase: 0.121,
       sunDir: [0.68, 0.17, 0.71],
@@ -193,9 +193,9 @@ function initWorld(platform, canvas, gl) {
       id: 1,
       name: '长白山城雪谷',
       shortName: '第2关·雪谷山城',
-      diffTag: '东北雪乡',
+      diffTag: '冬日雪乡',
       sceneType: 'snowtown',
-      desc: '双侧雪坡松林、亮灯红砖筒子楼与冒烟烟囱、红灯笼牌坊、结冰漂移区与漫天飞雪！',
+      desc: '双侧雪坡松林、亮灯红砖楼与冒烟烟囱、红灯笼牌坊、结冰漂移区与漫天飞雪！',
       lengthM: 2560,
       baseSlope: -0.104,
       trafficStep: 116,
@@ -204,7 +204,7 @@ function initWorld(platform, canvas, gl) {
       clearTime: 96,
       clearBonus: 500,
       missions: { coins: 15, score: 2400, grindOrTrick: 2 },
-      vhsDate: '1995-12-24 15:',
+      vhsDate: '怀旧录像 02:',
       bgmRoot: 1.189,
       bgmStepBase: 0.114,
       sunDir: [0.56, 0.26, 0.78],
@@ -222,11 +222,11 @@ function initWorld(platform, canvas, gl) {
     },
     {
       id: 2,
-      name: '铁岭午夜霓虹高架',
+      name: '午夜霓虹高架',
       shortName: '第3关·霓虹高架',
       diffTag: '霓虹隧道',
       sceneType: 'neonviaduct',
-      desc: '星夜高架狂飙：暖光路灯阵列、3座赛博霓虹拱形隧道、发光铁岭招牌与霓虹加速带！',
+      desc: '星夜高架狂飙：暖光路灯阵列、3座炫彩霓虹拱形隧道、发光招牌与霓虹加速带！',
       lengthM: 2960,
       baseSlope: -0.114,
       trafficStep: 100,
@@ -235,7 +235,7 @@ function initWorld(platform, canvas, gl) {
       clearTime: 105,
       clearBonus: 700,
       missions: { coins: 18, score: 3400, grindOrTrick: 2 },
-      vhsDate: '1995-11-19 21:',
+      vhsDate: '怀旧录像 03:',
       bgmRoot: 1.335,
       bgmStepBase: 0.106,
       sunDir: [0.46, 0.34, 0.82],
@@ -253,11 +253,11 @@ function initWorld(platform, canvas, gl) {
     },
     {
       id: 3,
-      name: '沈阳铁西重工大道',
-      shortName: '第4关·重工大道',
-      diffTag: '硬核钢厂',
+      name: '钢铁夕阳大道',
+      shortName: '第4关·钢铁大道',
+      diffTag: '蒸汽工坊',
       sceneType: 'industrial',
-      desc: '赤红夕阳重工业高架：巨型双曲冷却塔、红色钢桁架天桥、冒烟炼钢烟囱与高压蒸汽弹射口！',
+      desc: '赤红夕阳工业高架：巨型冷却塔、红色钢桁架天桥、冒烟烟囱与高压蒸汽弹射口！',
       lengthM: 3200,
       baseSlope: -0.120,
       trafficStep: 94,
@@ -266,7 +266,7 @@ function initWorld(platform, canvas, gl) {
       clearTime: 112,
       clearBonus: 950,
       missions: { coins: 20, score: 4200, grindOrTrick: 3 },
-      vhsDate: '1995-10-08 17:',
+      vhsDate: '怀旧录像 04:',
       bgmRoot: 1.122,
       bgmStepBase: 0.103,
       sunDir: [0.72, 0.15, 0.68],
@@ -284,11 +284,11 @@ function initWorld(platform, canvas, gl) {
     },
     {
       id: 4,
-      name: '哈尔滨极光冰雪大世界',
-      shortName: '第5关·冰雪大世界',
+      name: '松花江极光冰雪城',
+      shortName: '第5关·极光冰雪城',
       diffTag: '终极极光',
       sceneType: 'icefestival',
-      desc: '松花江畔梦幻极光夜：璀璨七彩发光冰雕城堡与宝塔、天幕流动极光、双冰轨飞跃与超级加速道！',
+      desc: '松花江畔梦幻极光夜：璀璨七彩发光冰雕城堡与宝塔、天幕流动极光与双冰轨飞跃！',
       lengthM: 3480,
       baseSlope: -0.126,
       trafficStep: 90,
@@ -297,7 +297,7 @@ function initWorld(platform, canvas, gl) {
       clearTime: 118,
       clearBonus: 1300,
       missions: { coins: 22, score: 5200, grindOrTrick: 3 },
-      vhsDate: '1995-12-31 22:',
+      vhsDate: '怀旧录像 05:',
       bgmRoot: 1.498,
       bgmStepBase: 0.098,
       sunDir: [0.42, 0.38, 0.82],
@@ -1407,8 +1407,8 @@ function initWorld(platform, canvas, gl) {
       g.fillStyle = '#fff2be'; g.font = 'bold 46px sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText('百货商店', w/2, h*0.44);
-      g.font = 'bold 18px monospace'; g.fillStyle = '#ffd45e';
-      g.fillText('1995 · 东北供销社', w/2, h*0.8);
+      g.font = 'bold 18px sans-serif'; g.fillStyle = '#ffd45e';
+      g.fillText('怀旧百货供销社', w/2, h*0.8);
     }, false),
 
     neonSign: makeTexture(256, 128, (g, w, h) => {
@@ -1417,9 +1417,9 @@ function initWorld(platform, canvas, gl) {
       g.strokeStyle = '#2ef2ff'; g.lineWidth = 3; g.strokeRect(14, 14, w-28, h-28);
       g.fillStyle = '#40f6ff'; g.font = 'bold 42px sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('铁岭大舞台', w/2, h*0.42);
-      g.fillStyle = '#ff66c4'; g.font = 'bold 20px sans-serif';
-      g.fillText('★ 东北烧烤城 · 24H ★', w/2, h*0.78);
+      g.fillText('霓虹大戏院', w/2, h*0.42);
+      g.fillStyle = '#ff66c4'; g.font = 'bold 19px sans-serif';
+      g.fillText('★ 深夜烧烤城 · 昼夜营业 ★', w/2, h*0.78);
     }, false),
 
     ramp: makeTexture(256, 256, (g, w, h) => {
@@ -1451,9 +1451,9 @@ function initWorld(platform, canvas, gl) {
       g.strokeStyle = '#d4201c'; g.lineWidth = 6; g.strokeRect(4, 86, w-8, 84);
       g.fillStyle = '#c41814'; g.font = 'bold 42px sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('冲天炮', w/2, 126);
+      g.fillText('冲天箭', w/2, 126);
       g.fillStyle = '#222'; g.font = 'bold 16px sans-serif';
-      g.fillText('东北特大号 · 喷火版', w/2, 158);
+      g.fillText('特大号 · 喷火推进', w/2, 158);
     }, false),
 
     shadow: makeTexture(128, 128, (g, w, h) => {
@@ -1483,9 +1483,9 @@ function initWorld(platform, canvas, gl) {
       g.strokeStyle = '#f4c542'; g.lineWidth = 5; g.strokeRect(4, 78, w-8, 100);
       g.fillStyle = '#ffe999'; g.font = 'bold 44px sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('老雪花', w/2, 124);
+      g.fillText('老汽水', w/2, 124);
       g.fillStyle = '#fff'; g.font = 'bold 16px sans-serif';
-      g.fillText('沈阳 · 1995特酿', w/2, 160);
+      g.fillText('怀旧 · 气泡特制', w/2, 160);
     }, false),
 
     finishBanner: makeTexture(512, 128, (g, w, h) => {
@@ -1497,7 +1497,7 @@ function initWorld(platform, canvas, gl) {
       g.fillStyle = '#c4231b'; g.fillRect(0, 22, w, h-44);
       g.fillStyle = '#ffe57f'; g.font = 'bold 40px sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('1995 东北公路滑板 · 终点', w/2, h/2);
+      g.fillText('奇葩滑板冲冲冲 · 终点', w/2, h/2);
     }, false),
 
     skid: makeTexture(64, 64, (g, w, h) => {
@@ -1634,7 +1634,7 @@ function initWorld(platform, canvas, gl) {
       g.fillStyle = '#14b88a'; g.fillRect(0, 18, w, h-36);
       g.fillStyle = '#fff5b8'; g.font = 'bold 42px sans-serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('⏱ CHECKPOINT  +16s', w/2, h/2);
+      g.fillText('⏱ 检查点  +16秒', w/2, h/2);
     }, false),
 
     // Industrial Steam Updraft Vent Texture

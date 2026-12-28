@@ -102,9 +102,9 @@ function createUI2D(platform) {
   };
 
   const MODE_CAPTIONS = {
-    race: '与 5 路东北奇葩滑手同坡狂飙，吃金币、磨滑轨、抢礼盒冲第一！',
-    time: '纯享弯道刷榜：刷新纪录自动存档为 3D 半透明幽灵车，下局同屏追赶！',
-    endless: '无限循环赛道生存挑战！穿越绿色检查点门 +16s 续命，冲极限高分！'
+    race: '与 5 路奇葩滑手同坡狂飙，吃金币、磨滑轨、抢礼盒冲第一！',
+    time: '纯享弯道刷榜：刷新纪录自动存档为半透明幻影车，下局同屏追赶！',
+    endless: '无限循环赛道生存挑战！穿越绿色检查点门 +16秒 续命，冲极限高分！'
   };
 
   // --- 1. Post-VFX (Sun Flare, Rocket Vignette, Speed Lines, VHS Scanlines) ---
@@ -291,7 +291,7 @@ function createUI2D(platform) {
     const rightSafeTop = Math.max(topY, (win.capsule ? win.capsule.bottom : topY) + 8);
     const botPad = win.safeBottom + 10;
 
-    // VHS REC dot & 1995 date clock (during active play only)
+    // Retro REC dot & label (during active play only)
     if (State.vhs) {
       const blinkOn = Math.floor(platform.now() / 500) % 2 === 0;
       if (blinkOn) {
@@ -299,9 +299,9 @@ function createUI2D(platform) {
         ctx.beginPath(); ctx.arc(18, topY + 7, 4, 0, Math.PI * 2); ctx.fill();
       }
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
-      ctx.font = 'bold 11px monospace';
+      ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.fillText('REC · 东北档案95', 28, topY + 7);
+      ctx.fillText('录像中 · 奇葩滑板', 28, topY + 7);
     }
 
     // Top-Left Timer + Mode Pill + Rank + Progress Bar
@@ -317,18 +317,19 @@ function createUI2D(platform) {
     const tW = ctx.measureText(timeStr).width;
     ctx.restore();
 
-    const modeTxt = isEndless ? `无尽 L${State.endlessLap}` : (State.mode === 'time' ? '幽灵计时' : '街坊竞速');
-    fillRR(ctx, 22 + tW, timerY + 5, 58, 20, 6, 'rgba(217,56,41,0.88)', 'rgba(255,220,145,0.55)', 1);
+    const modeTxt = isEndless ? `无尽 第${State.endlessLap}圈` : (State.mode === 'time' ? '影子计时' : '街坊竞速');
+    const modeW = isEndless ? 68 : 58;
+    fillRR(ctx, 22 + tW, timerY + 5, modeW, 20, 6, 'rgba(217,56,41,0.88)', 'rgba(255,220,145,0.55)', 1);
     ctx.fillStyle = '#fff'; ctx.font = 'bold 10.5px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(modeTxt, 22 + tW + 29, timerY + 15);
+    ctx.fillText(modeTxt, 22 + tW + modeW * 0.5, timerY + 15);
 
     const rank = helpers.getPlayerRank();
     const rankStr = isEndless
-      ? `${lvl.shortName} · ${(State.endlessDist / 1000).toFixed(2)}km · ${State.endlessCheckpoints}门`
+      ? `${lvl.shortName} · ${(State.endlessDist / 1000).toFixed(2)}公里 · ${State.endlessCheckpoints}门`
       : (State.mode === 'race'
           ? `${lvl.shortName} · 第 ${rank} / 6 名`
-          : `${lvl.shortName} · 单人计时${State.ghostActive ? ' 👻' : ''}`);
+          : `${lvl.shortName} · 单人计时${State.ghostActive ? ' ⚡' : ''}`);
     ctx.save();
     ctx.font = 'bold 11.5px sans-serif';
     ctx.fillStyle = '#ffe59e';
@@ -353,20 +354,20 @@ function createUI2D(platform) {
     // Ghost Split Delta
     if (State.mode === 'time' && State.ghostActive && State.ghostDeltaSec !== null) {
       const ahead = State.ghostDeltaSec <= 0;
-      const dTxt = `👻 ${ahead ? '领先' : '落后'} ${ahead ? '-' : '+'}${Math.abs(State.ghostDeltaSec).toFixed(1)}s`;
-      fillRR(ctx, 14, pbY + 11, 114, 20, 6,
+      const dTxt = `⚡ ${ahead ? '领先' : '落后'} ${ahead ? '-' : '+'}${Math.abs(State.ghostDeltaSec).toFixed(1)}秒`;
+      fillRR(ctx, 14, pbY + 11, 118, 20, 6,
         ahead ? 'rgba(24,132,76,0.86)' : 'rgba(182,42,36,0.86)',
         ahead ? '#7cffae' : '#ff988a', 1);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(dTxt, 14 + 57, pbY + 21);
+      ctx.fillText(dTxt, 14 + 59, pbY + 21);
     }
 
     // Top-Right Toolbar (Cleanly below WeChat's native top-right capsule!) + Minimap
     const tbH = 26;
     const btns = [
       { label: '暂停', w: 40, on: false, fn: () => helpers.pauseGame() },
-      { label: 'VHS', w: 38, on: State.vhs, fn: () => helpers.toggleVHS() },
+      { label: '复古', w: 38, on: State.vhs, fn: () => helpers.toggleVHS() },
       { label: helpers.isAudioEnabled() ? '🔊' : '🔇', w: 34, on: helpers.isAudioEnabled(), fn: () => helpers.toggleAudio() }
     ];
     let bx = W - 12;
@@ -389,11 +390,11 @@ function createUI2D(platform) {
     // Combo Bar (x1.5 -> x8.0) neatly anchored below top-left progress bar so it never collides with toolbar or rank text
     const hasGhostPill = (State.mode === 'time' && State.ghostActive && State.ghostDeltaSec !== null);
     if (p.combo > 1 && p.comboTimer > 0) {
-      const cw = 132, cx = 14, cy = pbY + (hasGhostPill ? 36 : 11);
+      const cw = 128, cx = 14, cy = pbY + (hasGhostPill ? 36 : 11);
       fillRR(ctx, cx, cy, cw, 30, 9, 'rgba(26,15,10,0.84)', 'rgba(255,194,74,0.68)', 1.3);
       ctx.fillStyle = '#ffe582'; ctx.font = 'italic 900 13px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      ctx.fillText(`🔥 COMBO ×${p.combo.toFixed(1)}`, cx + cw * 0.5, cy + 4);
+      ctx.fillText(`🔥 连击 ×${p.combo.toFixed(1)}`, cx + cw * 0.5, cy + 4);
       fillRR(ctx, cx + 10, cy + 21, cw - 20, 5, 2.5, 'rgba(255,255,255,0.18)');
       const cf = Math.min(1, Math.max(0, p.comboTimer / 4.8));
       fillRR(ctx, cx + 10, cy + 21, Math.max(4, (cw - 20) * cf), 5, 2.5, '#ff8c24');
@@ -420,7 +421,7 @@ function createUI2D(platform) {
       fillRR(ctx, rx, ry, rw, 36, 10, g, '#ffe78a', 2);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 13.5px sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(`${State.roulette.displayIcon || '🎁'} ${State.roulette.displayText || '盲盒开启中...'}`, W * 0.5, ry + 18);
+      ctx.fillText(`${State.roulette.displayIcon || '🎁'} ${State.roulette.displayText || '礼盒开启中...'}`, W * 0.5, ry + 18);
     }
 
     // Floating Callouts Stack
@@ -462,14 +463,14 @@ function createUI2D(platform) {
     // Trick Meters right above bottom HUD
     const meterY = infoBaseY - 96;
     if (p.grindingRail) {
-      drawTrickPill(ctx, W * 0.5, meterY, `⚡ 滑轨研磨 ${Math.round(p.grindDist)}m`, `+${Math.round(p.grindPts)}`, 'rgba(130,68,8,0.88)', '#ffd54a');
+      drawTrickPill(ctx, W * 0.5, meterY, `⚡ 滑轨研磨 ${Math.round(p.grindDist)}米`, `+${Math.round(p.grindPts)}`, 'rgba(130,68,8,0.88)', '#ffd54a');
     } else if (p.yOff > 0.35 && (Math.abs(p.airSpinDeg) > 35 || Math.abs(p.airFlipDeg) > 35 || p.airTrickPts > 0)) {
       const degTxt = p.airTrickLabel || (Math.abs(p.airFlipDeg) > Math.abs(p.airSpinDeg)
         ? `🤸 空翻 ${Math.round(Math.abs(p.airFlipDeg))}°`
         : `🌀 旋转 ${Math.round(Math.abs(p.airSpinDeg))}°`);
       drawTrickPill(ctx, W * 0.5, meterY, degTxt, p.airTrickPts > 0 ? `+${p.airTrickPts}` : '继续转!', 'rgba(14,72,96,0.88)', '#5cf0ff');
     } else if (p.driftActive && p.driftDistFt > 8) {
-      drawTrickPill(ctx, W * 0.5, meterY, `🔥 漂移 ${Math.round(p.driftDistFt)} ft`, `+${Math.round(p.driftPts)}`, 'rgba(26,15,10,0.84)', '#ffd466');
+      drawTrickPill(ctx, W * 0.5, meterY, `🔥 漂移 ${Math.max(1, Math.round(p.driftDistFt * 0.35))} 米`, `+${Math.round(p.driftPts)}`, 'rgba(26,15,10,0.84)', '#ffd466');
     }
 
     // Bottom-Left: Speedometer + Clickable Skill Energy Bar (right above Left Touch Controls)
@@ -483,8 +484,8 @@ function createUI2D(platform) {
     ctx.fillText(spdStr, 14, infoBaseY - 30);
     const spdW = ctx.measureText(spdStr).width;
     ctx.font = 'bold 11px sans-serif';
-    ctx.fillStyle = 'rgba(255,245,224,0.8)';
-    ctx.fillText('MPH', 18 + spdW, infoBaseY - 34);
+    ctx.fillStyle = 'rgba(255,245,224,0.84)';
+    ctx.fillText('公里/时', 18 + spdW, infoBaseY - 34);
     ctx.restore();
 
     // Skill Bar Box
@@ -493,10 +494,10 @@ function createUI2D(platform) {
     let skLabel, skFrac, skReady, skBtnSub;
     if (p.skillTimer > 0 && p.skillActive) {
       const aDef = helpers.getSkillDef(p.skillActive);
-      skLabel = `${aDef.short} ${p.skillTimer.toFixed(1)}s`;
+      skLabel = `${aDef.short} ${p.skillTimer.toFixed(1)}秒`;
       skFrac = Math.min(1, p.skillTimer / (aDef.duration || 3.6));
       skReady = true;
-      skBtnSub = `${p.skillTimer.toFixed(1)}s`;
+      skBtnSub = `${p.skillTimer.toFixed(1)}秒`;
     } else {
       const shortName = p.skill.id === 'none' ? '随机大招' : p.skill.short;
       skReady = p.energy >= 100;
@@ -533,8 +534,8 @@ function createUI2D(platform) {
     ctx.fillText(`🪙${p.runCoins}  🎁${p.runBoxes}  ⚡${p.grindCount}`, W - 14, infoBaseY - 36);
     ctx.fillStyle = '#ffffff'; ctx.font = 'italic 900 28px sans-serif';
     ctx.fillText(p.score.toLocaleString(), W - 14, infoBaseY - 8);
-    ctx.fillStyle = 'rgba(255,245,224,0.75)'; ctx.font = 'bold 9.5px sans-serif';
-    ctx.fillText('SCORE · 特技总分', W - 14, infoBaseY + 2);
+    ctx.fillStyle = 'rgba(255,245,224,0.80)'; ctx.font = 'bold 10px sans-serif';
+    ctx.fillText('特技总分', W - 14, infoBaseY + 2);
     ctx.restore();
 
     // Draw 7 Ergonomic Touch Controls
@@ -589,23 +590,23 @@ function createUI2D(platform) {
     ctx.restore();
   }
 
-  // --- 4. Main Menu Overlay (3-Tier Hierarchy + 5-World Horizontal Carousel) ---
+  // --- 4. Main Menu Overlay (3-Tier Hierarchy + 5-World Carousel + WeChat Compliance Footer) ---
   function drawMenu(ctx, W, H, win, State, helpers) {
     const save = helpers.save;
     const topY = win.safeTop + 4;
 
     // Top Hero Brand Stamp (cleanly left of WeChat top-right capsule!)
-    fillRR(ctx, 14, topY, 178, 20, 5, '#d93829', '#ffd466', 1.2);
+    fillRR(ctx, 14, topY, 174, 20, 5, '#d93829', '#ffd466', 1.2);
     ctx.fillStyle = '#fff6dc'; ctx.font = '900 10.5px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('1995 东北街机档案 · 5大3D世界', 14 + 89, topY + 10);
+    ctx.fillText('五大立体赛道 · 欢乐下坡竞速', 14 + 87, topY + 10);
 
     ctx.save();
-    ctx.font = 'italic 900 25px sans-serif';
+    ctx.font = 'italic 900 27px sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     ctx.shadowColor = '#7d1a10'; ctx.shadowOffsetY = 3; ctx.shadowBlur = 10;
     ctx.fillStyle = '#fff8ec';
-    ctx.fillText('东北公路滑板档案', 14, topY + 24);
+    ctx.fillText('奇葩滑板冲冲冲', 14, topY + 24);
     ctx.restore();
 
     // Compact Status & Tool Row (positioned below title so it NEVER collides with WeChat capsule!)
@@ -619,21 +620,34 @@ function createUI2D(platform) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(txt, rx + w * 0.5, barY + 14);
       if (fn) addHit(rx, barY, w, 28, fn);
-      rx += w + 6;
+      rx += w + 5;
     };
 
-    drawChip(`🪙 ${save.coins}`, 76, 'rgba(20,14,11,0.78)', 'rgba(244,162,38,0.55)');
-    drawChip(`⭐ ${totalStars}/15`, 68, 'rgba(20,14,11,0.78)', 'rgba(244,162,38,0.55)');
-    drawChip(State.vhs ? 'VHS开' : 'VHS关', 56, State.vhs ? 'rgba(217,56,41,0.88)' : 'rgba(20,14,11,0.78)', State.vhs ? '#ffd466' : 'rgba(255,224,165,0.32)', () => helpers.toggleVHS());
-    drawChip(helpers.isAudioEnabled() ? '🔊' : '🔇', 36, helpers.isAudioEnabled() ? 'rgba(217,56,41,0.88)' : 'rgba(20,14,11,0.78)', helpers.isAudioEnabled() ? '#ffd466' : 'rgba(255,224,165,0.32)', () => helpers.toggleAudio());
-    drawChip('❓玩法', 58, 'rgba(20,14,11,0.78)', 'rgba(255,224,165,0.38)', () => { State.helpOpen = true; });
+    drawChip(`🪙 ${save.coins}`, 68, 'rgba(20,14,11,0.78)', 'rgba(244,162,38,0.55)');
+    drawChip(`⭐ ${totalStars}/15`, 64, 'rgba(20,14,11,0.78)', 'rgba(244,162,38,0.55)');
+    drawChip(State.vhs ? '复古开' : '复古关', 54, State.vhs ? 'rgba(217,56,41,0.88)' : 'rgba(20,14,11,0.78)', State.vhs ? '#ffd466' : 'rgba(255,224,165,0.32)', () => helpers.toggleVHS());
+    drawChip(helpers.isAudioEnabled() ? '🔊' : '🔇', 34, helpers.isAudioEnabled() ? 'rgba(217,56,41,0.88)' : 'rgba(20,14,11,0.78)', helpers.isAudioEnabled() ? '#ffd466' : 'rgba(255,224,165,0.32)', () => helpers.toggleAudio());
+    drawChip('❓玩法', 56, 'rgba(20,14,11,0.78)', 'rgba(255,224,165,0.38)', () => { State.helpOpen = true; });
 
-    // Docked Bottom Control Sheet (leaves open live 3D highway preview in middle!)
+    // Official CADPA 8+ Age Rating Badge (Right-aligned below capsule, clickable for full age notice)
+    const ageW = 36, ageH = 34;
+    const ageX = Math.max(rx + 2, W - 14 - ageW);
+    const ageY = barY - 3;
+    fillRR(ctx, ageX, ageY, ageW, ageH, 7, '#22a854', '#d8ffe5', 1.4);
+    ctx.fillStyle = '#fff'; ctx.font = '900 13px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('8+', ageX + ageW * 0.5, ageY + 4);
+    ctx.fillStyle = '#e8fff0'; ctx.font = 'bold 7.5px sans-serif';
+    ctx.fillText('适龄提示', ageX + ageW * 0.5, ageY + 21);
+    addHit(ageX - 3, ageY - 3, ageW + 6, ageH + 6, () => { State.ageOpen = true; });
+
+    // Docked Bottom Control Sheet (leaves open live 3D highway preview in middle + 48-char Health Advisory at bottom!)
+    const healthH = 30;
     const padX = 12;
     const sheetW = Math.min(540, W - padX * 2);
     const sheetX = (W - sheetW) * 0.5;
-    const sheetH = Math.min(392, H - barY - 120);
-    const sheetY = H - win.safeBottom - 10 - sheetH;
+    const sheetH = Math.min(384, H - barY - 142);
+    const sheetY = H - win.safeBottom - healthH - 12 - sheetH;
 
     const shBg = ctx.createLinearGradient(sheetX, sheetY, sheetX, sheetY + sheetH);
     shBg.addColorStop(0, 'rgba(28,19,14,0.92)');
@@ -648,7 +662,7 @@ function createUI2D(platform) {
     fillRR(ctx, innerX, modeY, innerW, 34, 10, 'rgba(0,0,0,0.38)', 'rgba(255,224,165,0.16)', 1);
     const modes = [
       { id: 'race', label: '🏆 街坊竞速' },
-      { id: 'time', label: '👻 幽灵计时' },
+      { id: 'time', label: '⚡ 影子计时' },
       { id: 'endless', label: '🔥 无尽狂飙' }
     ];
     const mTabW = (innerW - 8) / 3;
@@ -678,18 +692,18 @@ function createUI2D(platform) {
     const pbKey = `${State.mode}_${State.levelIdx}`;
     const pb = save.levelBest && save.levelBest[pbKey];
     const pbRight = State.mode === 'endless'
-      ? (save.endlessBestDist ? `最远 ${(save.endlessBestDist / 1000).toFixed(2)}km` : '无尽待刷新')
-      : (pb ? `最快 ${pb}s` : `奖 +${curLvl.clearBonus}`);
+      ? (save.endlessBestDist ? `最远 ${(save.endlessBestDist / 1000).toFixed(2)}公里` : '无尽待刷新')
+      : (pb ? `最快 ${pb}秒` : `奖 +${curLvl.clearBonus}`);
 
     ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 11.5px sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText('🗺️ 5大3D世界（左右滑动）', innerX, secY);
+    ctx.fillText('🗺️ 五大立体世界（左右滑动）', innerX, secY);
     ctx.fillStyle = '#e8cba0'; ctx.textAlign = 'right';
     ctx.fillText(pbRight, innerX + innerW, secY);
 
     const stripY = secY + 18;
     const cardW = Math.min(168, Math.max(146, innerW * 0.44));
-    const cardH = Math.max(114, sheetH - 224);
+    const cardH = Math.max(110, sheetH - 222);
     const cardGap = 9;
     const totalW = helpers.LEVELS.length * (cardW + cardGap) - cardGap;
     levelStripRect = { x: innerX, y: stripY, w: innerW, h: cardH };
@@ -741,14 +755,14 @@ function createUI2D(platform) {
 
       ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 10.5px sans-serif';
       ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-      ctx.fillText(`${(lvl.lengthM / 1000).toFixed(1)}km · ${lvl.diffTag}`, cx + 8, stripY + cardH - 8);
+      ctx.fillText(`${(lvl.lengthM / 1000).toFixed(1)}公里 · ${lvl.diffTag}`, cx + 8, stripY + cardH - 8);
       ctx.restore();
 
       addHit(cx, stripY, cardW, cardH, () => helpers.selectLevel(idx), levelStripRect);
     });
     ctx.restore();
 
-    // 3. Loadout Pill -> Opens 3D Garage
+    // 3. Loadout Pill -> Opens Garage
     const loadY = stripY + cardH + 10;
     const loadH = 44;
     const bd = helpers.getBoardDef(save.equippedBoard);
@@ -764,12 +778,12 @@ function createUI2D(platform) {
     fillRR(ctx, innerX + innerW - gBtnW - 8, loadY + 8, gBtnW, 28, 8, 'rgba(244,162,38,0.18)', 'rgba(244,162,38,0.55)', 1.2);
     ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 11.5px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('🎨 3D 车库', innerX + innerW - gBtnW * 0.5 - 8, loadY + 22);
+    ctx.fillText('🎨 全景车库', innerX + innerW - gBtnW * 0.5 - 8, loadY + 22);
     addHit(innerX, loadY, innerW, loadH, () => helpers.showGarage());
 
     // 4. Primary Start CTA Button
     const ctaY = loadY + loadH + 10;
-    const ctaH = 46;
+    const ctaH = 44;
     const ctaG = ctx.createLinearGradient(innerX, ctaY, innerX, ctaY + ctaH);
     ctaG.addColorStop(0, '#ff6d28'); ctaG.addColorStop(1, '#c92318');
     fillRR(ctx, innerX, ctaY, innerW, ctaH, 13, ctaG, '#ffda7a', 2);
@@ -777,6 +791,18 @@ function createUI2D(platform) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('▶ 立刻发车下坡！', innerX + innerW * 0.5, ctaY + ctaH * 0.5);
     addHit(innerX, ctaY, innerW, ctaH, () => helpers.startRun());
+
+    // 5. Mandatory WeChat Mini Game 48-Character Health Game Advisory (健康游戏忠告)
+    const advY = sheetY + sheetH + 6;
+    ctx.save();
+    ctx.fillStyle = 'rgba(18,12,9,0.68)';
+    fillRR(ctx, sheetX, advY, sheetW, 28, 8, 'rgba(16,11,8,0.72)', 'rgba(255,224,165,0.14)', 1);
+    ctx.fillStyle = 'rgba(245,235,220,0.82)';
+    ctx.font = '9.5px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText('抵制不良游戏，拒绝盗版游戏。注意自我保护，谨防受骗上当。', W * 0.5, advY + 4, sheetW - 12);
+    ctx.fillText('适度游戏益脑，沉迷游戏伤身。合理安排时间，享受健康生活。', W * 0.5, advY + 16, sheetW - 12);
+    ctx.restore();
   }
 
   // --- 5. 3D Garage Showcase Overlay ---
@@ -787,10 +813,10 @@ function createUI2D(platform) {
     const panelY = H - panelH - win.safeBottom - 6;
     garageStageMaxY = panelY;
 
-    // Top 3D Stage Badge (cleanly below WeChat capsule!)
+    // Top Stage Badge (cleanly below WeChat capsule!)
     const bdPrev = helpers.getBoardDef(State.garagePreviewBoard);
     const skPrev = helpers.getSkillDef(State.garagePreviewSkill);
-    const badgeTxt = `3D 展台 · ${bdPrev.rider}·${bdPrev.name}`;
+    const badgeTxt = `全景展台 · ${bdPrev.rider}·${bdPrev.name}`;
     fillRR(ctx, 12, topY, Math.min(W - 110, 240), 28, 99, 'rgba(18,12,9,0.78)', 'rgba(255,212,118,0.45)', 1.2);
     ctx.fillStyle = '#ffe59c'; ctx.font = 'bold 11.5px sans-serif';
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -818,7 +844,7 @@ function createUI2D(platform) {
     const tabY = panelY + 12, tabH = 32;
     const tabW = (inW - 8) * 0.5;
     [
-      { id: 'boards', label: '东北人物 & 载具 (7)' },
+      { id: 'boards', label: '奇葩人物与载具 (7)' },
       { id: 'skills', label: '专属道具技能 (6)' }
     ].forEach((t, i) => {
       const tx = inX + i * (tabW + 8);
@@ -915,31 +941,24 @@ function createUI2D(platform) {
     });
     ctx.restore();
 
-    // Pinned Bottom Action Bar
+    // Pinned Bottom Action Bar (Clean 2-button commercial layout)
     const footY = panelY + panelH - footH + 4;
-    const playW = Math.round(inW * 0.36);
-    const backW = Math.round(inW * 0.22);
-    const unlW = inW - playW - backW - 12;
+    const playW = Math.round(inW * 0.62);
+    const backW = inW - playW - 8;
 
     const gPlay = ctx.createLinearGradient(inX, footY, inX, footY + 38);
     gPlay.addColorStop(0, '#ff6d28'); gPlay.addColorStop(1, '#c92318');
     fillRR(ctx, inX, footY, playW, 38, 10, gPlay, '#ffd872', 1.5);
-    ctx.fillStyle = '#fff'; ctx.font = '900 13px sans-serif';
+    ctx.fillStyle = '#fff'; ctx.font = '900 13.5px sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('▶ 装备发车', inX + playW * 0.5, footY + 19);
     addHit(inX, footY, playW, 38, () => helpers.startRun());
 
-    const bx = inX + playW + 6;
-    fillRR(ctx, bx, footY, backW, 38, 10, 'rgba(255,255,255,0.08)', 'rgba(255,224,165,0.28)', 1.2);
-    ctx.fillStyle = '#fff5e0'; ctx.font = 'bold 12.5px sans-serif';
-    ctx.fillText('返回', bx + backW * 0.5, footY + 19);
+    const bx = inX + playW + 8;
+    fillRR(ctx, bx, footY, backW, 38, 10, 'rgba(255,255,255,0.09)', 'rgba(255,224,165,0.28)', 1.2);
+    ctx.fillStyle = '#fff5e0'; ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('返回主页', bx + backW * 0.5, footY + 19);
     addHit(bx, footY, backW, 38, () => helpers.showMenu());
-
-    const ux = bx + backW + 6;
-    fillRR(ctx, ux, footY, unlW, 38, 10, 'rgba(244,162,38,0.16)', 'rgba(244,162,38,0.52)', 1.2);
-    ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 11.5px sans-serif';
-    ctx.fillText('🎁 一键全解锁', ux + unlW * 0.5, footY + 19);
-    addHit(ux, footY, unlW, 38, () => helpers.unlockAll());
   }
 
   // --- 6. Pause, Help & Results 3-Star Showcase Modals ---
@@ -958,7 +977,7 @@ function createUI2D(platform) {
     const actions = [
       { label: '▶ 继续下坡滑行', primary: true, fn: () => helpers.resumeGame() },
       { label: '↺ 重开本局', fn: () => helpers.startRun() },
-      { label: '🎨 进入 3D 车库', fn: () => helpers.showGarage() },
+      { label: '🎨 进入全景车库', fn: () => helpers.showGarage() },
       { label: '🏠 返回主菜单', fn: () => helpers.showMenu() }
     ];
     actions.forEach((a, i) => {
@@ -988,9 +1007,9 @@ function createUI2D(platform) {
 
     const cards = [
       ['🎮 双拇指触屏操控', '左手 ◀ ▶ 转向（空中按住原地惯性360°旋转）；左手上方【大招】满能发光即放。右手【漂移】压弯、【趴冲/刹车】控速与前后空翻。'],
-      ['⚡ 全新滑轨研磨（Grind Rail）', '靠近路边发光铁轨/冰轨时点【跳跃】跃上即可自动锁定火花研磨！轨上再点【跳跃】触发超级弹射接空中转体！'],
-      ['⭐ 5大世界与三星挑战', '每关3项星级目标，首次点亮额外奖励粮票。可在 3D 车库一键解锁全部 5 关与 7 款奇葩载具！'],
-      ['🔥 三大模式', '街坊竞速争第一；幽灵计时自动存档3D幽灵车；无尽狂飙穿越绿色检查点门 +16s 续命冲极限！']
+      ['⚡ 全新滑轨研磨', '靠近路边发光铁轨/冰轨时点【跳跃】跃上即可自动锁定火花研磨！轨上再点【跳跃】触发超级弹射接空中转体！'],
+      ['⭐ 五大世界与三星挑战', '每关3项星级目标，首次点亮额外奖励金币！通过比赛攒金币，在全景车库解锁全部 7 款奇葩载具与 6 款专属技能！'],
+      ['🔥 三大趣味模式', '街坊竞速争第一；影子计时自动存档半透明幻影车；无尽狂飙穿越绿色检查点门 +16秒 续命冲极限！']
     ];
     let cy = my + 66;
     const ch = Math.floor((mh - 134) / 4);
@@ -1010,6 +1029,45 @@ function createUI2D(platform) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('明白了，回去发车！', W * 0.5, okY + 20);
     addHit(mx + 16, okY, mw - 32, 40, () => { State.helpOpen = false; });
+  }
+
+  function drawAgeModal(ctx, W, H, State) {
+    ctx.fillStyle = 'rgba(10,6,4,0.74)';
+    ctx.fillRect(0, 0, W, H);
+    const mw = Math.min(344, W - 28), mh = 340;
+    const mx = (W - mw) * 0.5, my = (H - mh) * 0.5;
+    fillRR(ctx, mx, my, mw, mh, 18, 'rgba(26,20,16,0.98)', '#6ce098', 1.6);
+
+    fillRR(ctx, mx + 18, my + 16, 40, 36, 8, '#22a854', '#d8ffe5', 1.2);
+    ctx.fillStyle = '#fff'; ctx.font = '900 15px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('8+', mx + 38, my + 34);
+
+    ctx.fillStyle = '#fff6e5'; ctx.font = '900 18px sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('适龄提示说明', mx + 68, my + 18);
+    ctx.fillStyle = '#9be8b5'; ctx.font = '11px sans-serif';
+    ctx.fillText('《奇葩滑板冲冲冲》适用年龄：8周岁及以上', mx + 68, my + 41);
+
+    const paragraphs = [
+      '1. 本游戏是一款休闲滑板下坡竞速类单机小游戏，画面采用卡通明快风格，操作简单易上手，适用于年满8周岁及以上的用户，建议未成年人在家长监护下体验。',
+      '2. 本游戏为纯单机免费玩法，无充值消费系统、无网络聊天与陌生人社交功能、不收集用户个人隐私信息。',
+      '3. 游戏内无写实暴力、恐怖或不良导向内容，有助于锻炼手眼协调与反应能力，请注意合理安排游戏时间，保护视力。'
+    ];
+    let py = my + 68;
+    ctx.fillStyle = '#e5d4be'; ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    for (const para of paragraphs) {
+      drawWrappedText(ctx, para, mx + 18, py, mw - 36, 16, 4);
+      py += 68;
+    }
+
+    const okY = my + mh - 52;
+    fillRR(ctx, mx + 18, okY, mw - 36, 38, 11, '#22a854', '#c9ffd9', 1.3);
+    ctx.fillStyle = '#fff'; ctx.font = '900 14px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('我知道了', W * 0.5, okY + 19);
+    addHit(mx + 18, okY, mw - 36, 38, () => { State.ageOpen = false; });
   }
 
   function drawResultModal(ctx, W, H, State, helpers) {
@@ -1082,7 +1140,7 @@ function createUI2D(platform) {
     const bw3 = (mw - 40) / 3;
     [
       { label: '↺ 再来一局', primary: !res.canNext, fn: () => helpers.startRun() },
-      { label: '🎨 3D 车库', fn: () => helpers.showGarage() },
+      { label: '🎨 全景车库', fn: () => helpers.showGarage() },
       { label: '🏠 主页', fn: () => helpers.showMenu() }
     ].forEach((b, i) => {
       const bx = mx + 14 + i * (bw3 + 6);
@@ -1139,6 +1197,10 @@ function createUI2D(platform) {
       hitBoxes.length = 0;
       drawHelpModal(ctx, W, H, State);
     }
+    if (State.ageOpen) {
+      hitBoxes.length = 0;
+      drawAgeModal(ctx, W, H, State);
+    }
 
     drawToast(ctx, W, win, State);
   }
@@ -1157,7 +1219,7 @@ function createUI2D(platform) {
         helpers.onFirstUserGesture();
         for (const t of changed) {
           const x = t.clientX, y = t.clientY;
-          if ((State.screen === 'playing' || State.screen === 'countdown') && !State.paused && !State.helpOpen) {
+          if ((State.screen === 'playing' || State.screen === 'countdown') && !State.paused && !State.helpOpen && !State.ageOpen) {
             let matchedBtn = null;
             for (const tb of touchButtons) {
               if (x >= tb.x - 6 && x <= tb.x + tb.w + 6 && y >= tb.y - 6 && y <= tb.y + tb.h + 6) {
@@ -1185,9 +1247,9 @@ function createUI2D(platform) {
             gesture.startY = gesture.lastY = y;
             gesture.moved = false;
             gesture.zone = null;
-            if (State.screen === 'menu' && !State.helpOpen && levelStripRect && inRect(x, y, levelStripRect)) {
+            if (State.screen === 'menu' && !State.helpOpen && !State.ageOpen && levelStripRect && inRect(x, y, levelStripRect)) {
               gesture.zone = 'levelStrip';
-            } else if (State.screen === 'garage' && !State.helpOpen) {
+            } else if (State.screen === 'garage' && !State.helpOpen && !State.ageOpen) {
               if (garageGridRect && inRect(x, y, garageGridRect)) gesture.zone = 'garageGrid';
               else if (y < garageStageMaxY) { gesture.zone = 'garageStage'; State.garageDragging = true; }
             }

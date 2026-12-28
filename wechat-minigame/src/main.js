@@ -39,6 +39,7 @@ function startMiniGame() {
     paused: false,
     pauseReason: '',
     helpOpen: false,
+    ageOpen: false,
     mode: 'race',   // 'race' | 'time' | 'endless'
     levelIdx: 0,
     vhs: true,
@@ -362,11 +363,11 @@ function startMiniGame() {
       const wp = Track.worldPos(p.s, p.d, p.yOff + 0.6);
       emitParticles(wp.x, wp.y, wp.z, [1.0, 0.45, 0.08], 14, 3.2, 2.2, 0.5, 1.0, 0.28);
     } else if (skillId === 'beer_foam') {
-      Sound.playBeerPop(); addCallout(`${prefix}🍺 老雪花开瓶！泡沫零减速超漂！`); State.camShake = 0.22;
+      Sound.playBeerPop(); addCallout(`${prefix}🫧 大汽水开瓶！泡沫零减速超漂！`); State.camShake = 0.22;
     } else if (skillId === 'plastic_bag') {
       Sound.playBagWhoosh(); p.vy = 10.2; p.yOff = Math.max(p.yOff, 0.4); addCallout(`${prefix}🛍️ 塑料袋起飞滑翔！`);
     } else if (skillId === 'goose_charge') {
-      Sound.playGooseHonk(); addCallout(`${prefix}🪿 东北大白鹅护体无敌冲锋！`); State.camShake = 0.28;
+      Sound.playGooseHonk(); addCallout(`${prefix}🪿 大白鹅护体无敌冲锋！`); State.camShake = 0.28;
     } else if (skillId === 'harvest_magnet') {
       Sound.playScoreChime(1.3); addCallout(`${prefix}🍠 红薯白菜磁铁吸金 ×2.5分！`);
     }
@@ -389,7 +390,7 @@ function startMiniGame() {
       if (nowTs - lastSkillHintAt > 450) {
         lastSkillHintAt = nowTs;
         Sound.playRouletteTick(0);
-        addCallout('💥 摔车起身稳住后再放大招！');
+        addCallout('💫 站稳平衡后再释放大招！');
       }
       return;
     }
@@ -398,7 +399,7 @@ function startMiniGame() {
         lastSkillHintAt = nowTs;
         const activeDef = getSkillDef(p.skillActive);
         Sound.playRouletteTick(2);
-        addCallout(`⚡ ${activeDef.short}释放中（剩余 ${p.skillTimer.toFixed(1)}s）`);
+        addCallout(`⚡ ${activeDef.short}生效中（剩余 ${p.skillTimer.toFixed(1)}秒）`);
       }
       return;
     }
@@ -422,11 +423,11 @@ function startMiniGame() {
 
   const ROULETTE_POOL = [
     { id: 'rocket_flame', icon: '🔥', label: '冲天大火箭' },
-    { id: 'beer_foam', icon: '🍺', label: '老雪花超漂' },
+    { id: 'beer_foam', icon: '🫧', label: '汽水泡沫超漂' },
     { id: 'plastic_bag', icon: '🛍️', label: '塑料袋滑翔' },
     { id: 'goose_charge', icon: '🪿', label: '大白鹅冲锋' },
     { id: 'harvest_magnet', icon: '🍠', label: '磁铁吸金' },
-    { id: 'red_envelope', icon: '🧧', label: '供销社大红包' }
+    { id: 'red_envelope', icon: '🎁', label: '惊喜大礼包' }
   ];
 
   function openMysteryGiftBox() {
@@ -505,13 +506,13 @@ function startMiniGame() {
 
     const canNext = State.levelIdx + 1 < LEVELS.length && save.unlockedLevels.includes(State.levelIdx + 1);
     const msgs = [];
-    if (newlyEarnedStars > 0) msgs.push(`⭐ 新点亮 ${newlyEarnedStars} 星！额外 +${starBonus} 粮票`);
+    if (newlyEarnedStars > 0) msgs.push(`⭐ 新点亮 ${newlyEarnedStars} 星！额外 +${starBonus} 金币`);
     if (unlockedNext) msgs.push(`🎉 新关卡已解锁：【${LEVELS[State.levelIdx + 1].name}】！`);
-    if (State.mode === 'time' && isNewPB) msgs.push(`👻 已存档幽灵车纪录（${save.levelBest[pbKey]}s）`);
+    if (State.mode === 'time' && isNewPB) msgs.push(`⚡ 已存档幻影车纪录（${save.levelBest[pbKey]}秒）`);
 
     State.resultSummary = {
       headline: isEndless
-        ? `🔥 无尽滑行 ${(State.endlessDist / 1000).toFixed(2)} km${isNewPB ? '（新纪录！）' : ''}`
+        ? `🔥 无尽滑行 ${(State.endlessDist / 1000).toFixed(2)} 公里${isNewPB ? '（新纪录！）' : ''}`
         : (cleared
             ? (State.mode === 'race' ? (rank === 1 ? `🏆 ${lvl.shortName}冠军！` : `✅ 通关 · 第 ${rank} 名`) : `✅ 通关 ${lvl.shortName}`)
             : `${lvl.shortName} 完赛（未达过关线）`),
@@ -519,10 +520,10 @@ function startMiniGame() {
       stars: mRes.stars,
       missions: mRes.items,
       stats: [
-        { lbl: isEndless ? '生存距离' : '完赛时间', val: isEndless ? `${(State.endlessDist / 1000).toFixed(2)}km` : `${State.time.toFixed(1)}s` },
-        { lbl: isEndless ? '圈数/检查点' : (State.mode === 'race' ? '本局名次' : '本关最快'), val: isEndless ? `L${State.endlessLap} · ${State.endlessCheckpoints}门` : (State.mode === 'race' ? `第 ${rank} 名` : `${save.levelBest[pbKey]}s`) },
+        { lbl: isEndless ? '生存距离' : '完赛时间', val: isEndless ? `${(State.endlessDist / 1000).toFixed(2)}公里` : `${State.time.toFixed(1)}秒` },
+        { lbl: isEndless ? '圈数/检查点' : (State.mode === 'race' ? '本局名次' : '本关最快'), val: isEndless ? `第${State.endlessLap}圈 · ${State.endlessCheckpoints}门` : (State.mode === 'race' ? `第 ${rank} 名` : `${save.levelBest[pbKey]}秒`) },
         { lbl: '特技总分', val: p.score.toLocaleString() },
-        { lbl: '最高时速', val: `${p.topSpeedMph} mph` },
+        { lbl: '最高时速', val: `${p.topSpeedMph} 公里/时` },
         { lbl: '金币 / 滑轨', val: `🪙${p.runCoins} / ⚡${p.grindCount}` },
         { lbl: '本局入账', val: `+${earned}` }
       ],
@@ -592,7 +593,7 @@ function startMiniGame() {
       const n = Math.ceil(State.countdown);
       if (n !== lastCountdownNum) {
         lastCountdownNum = n;
-        State.countdownText = n >= 1 ? String(n) : '滑！GO!';
+        State.countdownText = n >= 1 ? String(n) : '出发！';
         Sound.playCountdown(n < 1);
       }
       if (State.countdown <= -0.25) {
@@ -630,18 +631,18 @@ function startMiniGame() {
           r.tick = 0.075;
           const item = ROULETTE_POOL[r.step % ROULETTE_POOL.length];
           r.displayIcon = item.icon;
-          r.displayText = `盲盒抽取：${item.label}`;
+          r.displayText = `礼盒开启：${item.label}`;
           Sound.playRouletteTick(r.step % 5);
           r.step++;
         }
       } else if (!r.locked) {
         r.locked = true; r.timer = 0.65;
         r.displayIcon = r.target.icon;
-        r.displayText = `抽中：${r.target.label}！`;
+        r.displayText = `获得道具：${r.target.label}！`;
         if (r.target.id === 'red_envelope') {
           p.runCoins += 8; p.score += 240; p.energy = 100;
           Sound.playScoreChime(1.35);
-          addCallout('🎁 供销社大红包 +240 & 满能量！');
+          addCallout('🎁 惊喜大礼包 +240 且能量已满！');
         } else {
           triggerSkillEffect(r.target.id, true);
         }
@@ -754,7 +755,7 @@ function startMiniGame() {
             p.combo = Math.min(8, +(p.combo + 0.5).toFixed(1));
             p.comboTimer = 4.5;
             p.speed = Math.min(maxSpdMs + 4, p.speed + Math.min(7.5, p.driftDistFt * 0.045 * (p.board.exitBoost || 1.0) * (isBeerFoam ? 1.8 : 1.0)));
-            addCallout(`${isBeerFoam ? '🍺 泡沫超漂' : (p.onIce ? '❄️ 冰面神漂' : '丝滑漂移')} ${Math.round(p.driftDistFt)} ft +${banked}`);
+            addCallout(`${isBeerFoam ? '🫧 泡沫超漂' : (p.onIce ? '❄️ 冰面神漂' : '丝滑漂移')} ${Math.max(1, Math.round(p.driftDistFt * 0.35))} 米 +${banked}`);
             Sound.playScoreChime(1.0 + p.combo * 0.06);
           }
           p.driftActive = false; p.driftDistFt = 0; p.driftPts = 0;
@@ -835,7 +836,7 @@ function startMiniGame() {
           p.combo = Math.min(8, +(p.combo + 0.5).toFixed(1));
           p.comboTimer = 4.6; p.landBoostTimer = 0.9;
           p.speed = Math.min(maxSpdMs + 3.5, p.speed + 3.2);
-          addCallout(`⚡ 滑轨研磨 ${Math.round(p.grindDist)}m +${banked}`);
+          addCallout(`⚡ 滑轨研磨 ${Math.round(p.grindDist)}米 +${banked}`);
           Sound.playScoreChime(1.18);
           p.grindingRail = null; p.grindDist = 0; p.grindPts = 0;
         }
@@ -939,7 +940,7 @@ function startMiniGame() {
 
       const maxD = Track.halfWidth + 0.55;
       if (Math.abs(p.d) > maxD && p.yOff < 1.5 && !p.grindingRail) {
-        if (Math.abs(p.d) > maxD + 1.85) triggerCrash(lvl.sceneType === 'neonviaduct' ? '擦撞高架护栏啦！' : '冲出公路边缘啦！');
+        if (Math.abs(p.d) > maxD + 1.85) triggerCrash(lvl.sceneType === 'neonviaduct' ? '碰到高架护栏啦！' : '滑出赛道边缘啦！');
         else { p.d = Math.sign(p.d) * maxD; p.speed *= (1 - dt * 1.3); State.camShake = Math.max(State.camShake, 0.16); if (p.driftActive) { p.driftActive = false; p.driftDistFt = 0; p.driftPts = 0; } }
       }
     }
@@ -953,7 +954,7 @@ function startMiniGame() {
           State.endlessTimer = Math.min(60, State.endlessTimer + 16.0);
           const cpPts = Math.round(250 * p.combo); p.score += cpPts; p.energy = Math.min(100, p.energy + 20);
           Sound.playCheckpoint(); platform.vibrate('light');
-          addCallout(`⏱ 检查点 +16.0s & +${cpPts}`);
+          addCallout(`⏱ 检查点 +16秒 · +${cpPts}`);
         }
       }
       if (p.s >= Track.finishS - 10) {
@@ -962,7 +963,7 @@ function startMiniGame() {
         for (const pk of State.pickups) pk.collected = false;
         for (const rl of Track.rails) rl.hit = false;
         for (const z of Track.zones) z.cooldown = 0;
-        Sound.playCheckpoint(); addCallout(`🔥 无尽第 ${State.endlessLap} 圈！+14s！`);
+        Sound.playCheckpoint(); addCallout(`🔥 无尽第 ${State.endlessLap} 圈！+14秒！`);
         const wp = Track.worldPos(p.s, p.d, p.yOff);
         State.camPos = [wp.x - wp.pt.fx * 6, wp.y + 2.8, wp.z - wp.pt.fz * 6];
         State.camLook = [wp.x + wp.pt.fx * 14, wp.y + 1.2, wp.z + wp.pt.fz * 14];
@@ -1036,7 +1037,7 @@ function startMiniGame() {
         addCallout(`超越 ${r.name} +${pts}`); Sound.playScoreChime(1.15);
       }
       if (isGoose && Math.abs(p.s - r.s) < 3.2 && Math.abs(p.d - r.d) < 2.2) {
-        r.flung = 1.6; r.flungVy = 9.5; p.score += 200; Sound.playGooseHonk(); addCallout(`大白鹅顶飞 ${r.name} +200!`);
+        r.flung = 1.6; r.flungVy = 9.5; p.score += 200; Sound.playGooseHonk(); addCallout(`大白鹅弹开 ${r.name} +200!`);
       }
     }
 
@@ -1054,16 +1055,16 @@ function startMiniGame() {
           const wp = Track.worldPos(tr.s, tr.d, 0);
           tr.flung = true; tr.fx = wp.x; tr.fy = wp.y; tr.fz = wp.z;
           tr.vx = wp.pt.rx * (Math.random() < 0.5 ? 16 : -16); tr.vy = 18; tr.vz = wp.pt.fz * 14;
-          p.score += 300; State.camShake = 0.45; Sound.playGooseHonk(); addCallout('🪿 大白鹅撞飞大卡车！+300');
+          p.score += 300; State.camShake = 0.45; Sound.playGooseHonk(); addCallout('🪿 大白鹅弹飞大货车！+300');
         } else {
-          triggerCrash(tr.kind === 'traffic_truck' ? '撞上老解放卡车啦！' : '跟对向来车亲密接触！');
+          triggerCrash(tr.kind === 'traffic_truck' ? '碰到老绿皮货车啦！' : '碰到障碍车辆啦！');
         }
       } else if (!tr.nearMissed && p.crashTimer <= 0 && ds < 4.5 && dd < halfW + 1.85 && p.s > tr.s - 1.0) {
         tr.nearMissed = true;
         const pts = Math.round(150 * p.combo * (isMagnet ? 2.5 : 1.0));
         p.score += pts; p.combo = Math.min(8, +(p.combo + 0.5).toFixed(1)); p.comboTimer = 4.4;
         p.energy = Math.min(100, p.energy + 18); Sound.playHorn();
-        addCallout(p.yOff > 2.0 ? `🛫 凌空飞跃卡车！+${pts}` : `惊险擦车 NEAR MISS +${pts}`);
+        addCallout(p.yOff > 2.0 ? `🛫 凌空飞跃货车！+${pts}` : `惊险擦车 +${pts}`);
       }
     }
 
@@ -1087,7 +1088,7 @@ function startMiniGame() {
     State.bendAlert.show = showBend;
     if (showBend) {
       const dirTxt = bendSign > 0 ? '← 左急弯' : '右急弯 →';
-      State.bendAlert.title = maxAheadK > 0.0165 ? `Sharp bend · ${dirTxt}` : `急弯 · ${dirTxt}`;
+      State.bendAlert.title = maxAheadK > 0.0165 ? `极险急弯 · ${dirTxt}` : `急弯 · ${dirTxt}`;
     }
 
     if (State.mode !== 'endless' && p.s >= Track.finishS) finishRun();
@@ -1191,11 +1192,11 @@ function startMiniGame() {
     onFirstUserGesture() { Sound.init(); },
     isAudioEnabled() { return Sound.isEnabled(); },
     toggleAudio() { Sound.init(); Sound.setEnabled(!Sound.isEnabled()); showToast(Sound.isEnabled() ? '🔊 音乐与音效已开启' : '🔇 已静音', 1.4); },
-    toggleVHS() { State.vhs = !State.vhs; showToast(State.vhs ? '📼 1995 VHS 复古滤镜：开' : '📼 VHS 滤镜：关', 1.4); },
+    toggleVHS() { State.vhs = !State.vhs; showToast(State.vhs ? '📼 复古滤镜：开启' : '📼 复古滤镜：关闭', 1.4); },
     setMode(m) { State.mode = m; },
     selectLevel(idx) {
       if (!save.unlockedLevels.includes(idx)) {
-        showToast(`🔒 先通关第 ${idx} 关（或在 3D 车库点一键全解锁）！`);
+        showToast(`🔒 请先通关第 ${idx} 关即可解锁！`);
         return;
       }
       State.levelIdx = idx;
@@ -1224,7 +1225,7 @@ function startMiniGame() {
         persistSave(); Sound.init(); Sound.playScoreChime(1.3);
         showToast(`🎉 已解锁并出战：${bd.rider} · ${bd.name}！`);
       } else {
-        showToast(`粮票不足，还差 ${bd.price - save.coins}（上方可先 3D 赏车）`);
+        showToast(`金币不足，还差 ${bd.price - save.coins}（上方可先全景赏车）`);
       }
     },
     equipOrBuySkill(id) {
@@ -1238,17 +1239,8 @@ function startMiniGame() {
         persistSave(); Sound.init(); Sound.playScoreChime(1.35);
         showToast(`🎉 已解锁并装备：${sk.short}！`);
       } else {
-        showToast(`粮票不足，还差 ${sk.price - save.coins}（上方已预览特效）`);
+        showToast(`金币不足，还差 ${sk.price - save.coins}（上方已预览特效）`);
       }
-    },
-    unlockAll() {
-      save.unlockedBoards = BOARDS.map(b => b.id);
-      save.unlockedSkills = SKILLS.map(s => s.id);
-      save.unlockedLevels = LEVELS.map((_, i) => i);
-      if (save.equippedSkill === 'none') save.equippedSkill = 'rocket_flame';
-      State.garagePreviewSkill = save.equippedSkill;
-      persistSave(); Sound.init(); Sound.playScoreChime(1.4);
-      showToast('🎉 已解锁全部 7 款载具、6 款技能与 5 大世界！', 2.8);
     }
   };
 
